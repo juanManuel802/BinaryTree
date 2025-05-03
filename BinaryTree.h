@@ -3,37 +3,36 @@
 
 #include <iostream>
 #include <vector>
-#include "NodoAB.h"  
+#include <string>
+#include <cmath>
+#include "NodoAB.h"
+
 using namespace std;
 
+template <typename T>
 class ArbolBin {
 private:
-    NodoAB* raiz;
-
-    int buscar(const vector<int>& inorden, int inicio, int fin, int valor);
-    NodoAB* construirArbol(const vector<int>& preorden, const vector<int>& inorden, 
-                           int preInicio, int preFin, int inInicio, int inFin);
+    NodoAB<T>* raiz;
+    int buscarPos(const vector<T>& inorden, int inicio, int fin, T valor);
+    NodoAB<T>* construirArbol(const vector<T>& preorden, const vector<T>& inorden,
+                            int preInicio, int preFin, int inInicio, int inFin);
 
 public:
     ArbolBin();
     ~ArbolBin();
-
-    void setRaiz(NodoAB* nuevo);
-    NodoAB* getRaiz();
-
-    void insertar(int info);
-    void insertar(int info, NodoAB* actual);
-    void imprimirPreorden(NodoAB* aux);
-    void imprimirInorden(NodoAB* aux);
-    void imprimirPosorden(NodoAB* aux);
-
-    NodoAB* buscar(int info, NodoAB* actual);
-    NodoAB* buscarPreorden(int info, NodoAB* aux);
-    NodoAB* buscarInorden(int info, NodoAB* aux);
-    NodoAB* buscarPosorden(int info, NodoAB* aux);
-
-    void construirDesdePreInorden(const vector<int>& preorden, const vector<int>& inorden);
-    double evaluarExpresion(NodoAB *);
+    void setRaiz(NodoAB<T>* nuevo);
+    NodoAB<T>* getRaiz();
+    void insertar(T info);
+    void insertar(T info, NodoAB<T>* actual);
+    void imprimirPreorden(NodoAB<T>* aux);
+    void imprimirInorden(NodoAB<T>* aux);
+    void imprimirPosorden(NodoAB<T>* aux);
+    NodoAB<T>* buscar(T info, NodoAB<T>* actual);
+    NodoAB<T>* buscarPreorden(T info, NodoAB<T>* aux);
+    NodoAB<T>* buscarInorden(T info, NodoAB<T>* aux);
+    NodoAB<T>* buscarPosorden(T info, NodoAB<T>* aux);
+    void construirDesdePreInorden(const vector<T>& preorden, const vector<T>& inorden);
+    double evaluarExpresion(NodoAB<T>* nodo);
 };
 
 #endif // BINARYTREE_H

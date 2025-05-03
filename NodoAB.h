@@ -1,27 +1,42 @@
 #ifndef NODOAB_H
 #define NODOAB_H
 
-#include <string>
-using namespace std;
-
+template <typename T>
 class NodoAB {
 private:
-    string valor;         
-    NodoAB* izq;
-    NodoAB* der;
+    T valor;
+    NodoAB<T>* izq;
+    NodoAB<T>* der;
 
 public:
-    NodoAB(string val) : valor(val), izq(nullptr), der(nullptr) {}
-
-    // Getters
-    string getInfo() const { return valor; }
-    NodoAB* getIzq() const { return izq; }
-    NodoAB* getDer() const { return der; }
-
-    // Setters
-    void setValor(string val) { valor = val; }
-    void setIzq(NodoAB* nodo) { izq = nodo; }
-    void setDer(NodoAB* nodo) { der = nodo; }
+    NodoAB(T val);
+    T getInfo() const;
+    NodoAB<T>* getIzq() const;
+    NodoAB<T>* getDer() const;
+    void setValor(T val);
+    void setIzq(NodoAB<T>* nodo);
+    void setDer(NodoAB<T>* nodo);
 };
+
+template <typename T>
+NodoAB<T>::NodoAB(T val) : valor(val), izq(nullptr), der(nullptr) {}
+
+template <typename T>
+T NodoAB<T>::getInfo() const { return valor; }
+
+template <typename T>
+NodoAB<T>* NodoAB<T>::getIzq() const { return izq; }
+
+template <typename T>
+NodoAB<T>* NodoAB<T>::getDer() const { return der; }
+
+template <typename T>
+void NodoAB<T>::setValor(T val) { valor = val; }
+
+template <typename T>
+void NodoAB<T>::setIzq(NodoAB<T>* nodo) { izq = nodo; }
+
+template <typename T>
+void NodoAB<T>::setDer(NodoAB<T>* nodo) { der = nodo; }
 
 #endif // NODOAB_H

@@ -5,8 +5,7 @@
 using namespace std;
 
 int main() {
-
-    ArbolBin arbol;
+    ArbolBin<int> arbol;
 
     arbol.insertar(10);
     arbol.insertar(5);
@@ -32,7 +31,7 @@ int main() {
 
     cout << "=== BUSQUEDA ===" << endl;
     int valorABuscar = 7;
-    NodoAB* encontrado = arbol.buscar(valorABuscar, arbol.getRaiz());
+    NodoAB<int>* encontrado = arbol.buscar(valorABuscar, arbol.getRaiz());
     if (encontrado) {
         cout << "Valor " << valorABuscar << " encontrado en el arbol." << endl;
     } else {
@@ -48,9 +47,8 @@ int main() {
     }
     cout << endl;
 
-
     cout << "=== CONSTRUCCION DESDE PREORDEN E INORDEN ===" << endl;
-    ArbolBin arbol2;
+    ArbolBin<int> arbol2;
     vector<int> preorden = {10, 5, 3, 7, 15, 12, 18};
     vector<int> inorden = {3, 5, 7, 10, 12, 15, 18};
     
@@ -61,14 +59,13 @@ int main() {
     cout << endl << endl;
 
     cout << "=== EVALUACION DE EXPRESION ===" << endl;
-    ArbolBin arbolExpresion;
+    ArbolBin<string> arbolExpresion;
     
-   
-    NodoAB* raiz = new NodoAB("+");
-    raiz->setIzq(new NodoAB("3"));
-    raiz->setDer(new NodoAB("*"));
-    raiz->getDer()->setIzq(new NodoAB("5"));
-    raiz->getDer()->setDer(new NodoAB("2"));
+    NodoAB<string>* raiz = new NodoAB<string>("+");
+    raiz->setIzq(new NodoAB<string>("3"));
+    raiz->setDer(new NodoAB<string>("*"));
+    raiz->getDer()->setIzq(new NodoAB<string>("5"));
+    raiz->getDer()->setDer(new NodoAB<string>("4"));
     
     arbolExpresion.setRaiz(raiz);
 

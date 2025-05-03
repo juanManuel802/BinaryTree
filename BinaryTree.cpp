@@ -1,39 +1,38 @@
 #include "BinaryTree.h"
-#include <iostream>
-#include <cmath>
 
-using namespace std;
+template <typename T>
+ArbolBin<T>::ArbolBin() : raiz(nullptr) {}
 
-ArbolBin::ArbolBin() {
-    raiz = nullptr;
-}
+template <typename T>
+ArbolBin<T>::~ArbolBin() {}
 
-ArbolBin::~ArbolBin() {}
-
-void ArbolBin::setRaiz(NodoAB* nuevo) {
+template <typename T>
+void ArbolBin<T>::setRaiz(NodoAB<T>* nuevo) {
     raiz = nuevo;
 }
 
-NodoAB* ArbolBin::getRaiz() {
+template <typename T>
+NodoAB<T>* ArbolBin<T>::getRaiz() {
     return raiz;
 }
 
-void ArbolBin::insertar(int info) {
-    NodoAB* nuevo = new NodoAB(to_string(info)); 
+template <typename T>
+void ArbolBin<T>::insertar(T info) {
+    NodoAB<T>* nuevo = new NodoAB<T>(info);
     if (!raiz) {
         raiz = nuevo;
     } else {
-        NodoAB* actual = raiz;
-        NodoAB* anterior = nullptr;
-        while (actual && actual->getInfo() != to_string(info)) {
+        NodoAB<T>* actual = raiz;
+        NodoAB<T>* anterior = nullptr;
+        while (actual && actual->getInfo() != info) {
             anterior = actual;
-            if (info < stoi(actual->getInfo())) 
+            if (info < actual->getInfo())
                 actual = actual->getIzq();
             else
                 actual = actual->getDer();
         }
         if (!actual) {
-            if (info < stoi(anterior->getInfo()))
+            if (info < anterior->getInfo())
                 anterior->setIzq(nuevo);
             else
                 anterior->setDer(nuevo);
@@ -43,12 +42,14 @@ void ArbolBin::insertar(int info) {
         }
     }
 }
-void ArbolBin::insertar(int info, NodoAB* actual) {
-    NodoAB* nuevo = new NodoAB(to_string(info));
+
+template <typename T>
+void ArbolBin<T>::insertar(T info, NodoAB<T>* actual) {
+    NodoAB<T>* nuevo = new NodoAB<T>(info);
     if (!raiz) {
         raiz = nuevo;
     } else {
-        if (info < stoi(actual->getInfo())) {
+        if (info < actual->getInfo()) {
             if (actual->getIzq() == nullptr) {
                 actual->setIzq(nuevo);
             } else {
@@ -64,7 +65,8 @@ void ArbolBin::insertar(int info, NodoAB* actual) {
     }
 }
 
-void ArbolBin::imprimirPreorden(NodoAB* aux) {
+template <typename T>
+void ArbolBin<T>::imprimirPreorden(NodoAB<T>* aux) {
     if (!aux) {
         if (!raiz) cout << "El árbol está vacío" << endl;
         return;
@@ -74,7 +76,8 @@ void ArbolBin::imprimirPreorden(NodoAB* aux) {
     imprimirPreorden(aux->getDer());
 }
 
-void ArbolBin::imprimirInorden(NodoAB* aux) {
+template <typename T>
+void ArbolBin<T>::imprimirInorden(NodoAB<T>* aux) {
     if (!aux) {
         if (!raiz) cout << "El árbol está vacío" << endl;
         return;
@@ -84,7 +87,8 @@ void ArbolBin::imprimirInorden(NodoAB* aux) {
     imprimirInorden(aux->getDer());
 }
 
-void ArbolBin::imprimirPosorden(NodoAB* aux) {
+template <typename T>
+void ArbolBin<T>::imprimirPosorden(NodoAB<T>* aux) {
     if (!aux) {
         if (!raiz) cout << "El árbol está vacío" << endl;
         return;
@@ -94,21 +98,22 @@ void ArbolBin::imprimirPosorden(NodoAB* aux) {
     cout << aux->getInfo() << " - ";
 }
 
-NodoAB* ArbolBin::buscar(int info, NodoAB* actual) {
+template <typename T>
+NodoAB<T>* ArbolBin<T>::buscar(T info, NodoAB<T>* actual) {
     if (!raiz) {
         cout << "El árbol está vacío, no se puede buscar" << endl;
         return nullptr;
     }
 
     actual = raiz;
-    while (actual && stoi(actual->getInfo()) != info) { 
-        if (info < stoi(actual->getInfo()))
+    while (actual && actual->getInfo() != info) {
+        if (info < actual->getInfo())
             actual = actual->getIzq();
         else
             actual = actual->getDer();
     }
 
-    if (actual && stoi(actual->getInfo()) == info) {
+    if (actual && actual->getInfo() == info) {
         cout << "El nodo: " << actual->getInfo() << " fue encontrado" << endl;
         return actual;
     } else {
@@ -117,64 +122,69 @@ NodoAB* ArbolBin::buscar(int info, NodoAB* actual) {
     }
 }
 
-NodoAB* ArbolBin::buscarPreorden(int info, NodoAB *aux) {
+template <typename T>
+NodoAB<T>* ArbolBin<T>::buscarPreorden(T info, NodoAB<T>* aux) {
     if (!aux) {
         if (!raiz) cout << "Arbol vacio" << endl;
         return nullptr;
     }
-    if (info == stoi(aux->getInfo())) { 
+    if (info == aux->getInfo()) {
         return aux;
     } else {
-        NodoAB* encontrado = buscarPreorden(info, aux->getIzq());
-        if (encontrado) return encontrado; // Si se encuentra en el subárbol izquierdo, retorna
-        return buscarPreorden(info, aux->getDer()); // Busca en el subárbol derecho
+        NodoAB<T>* encontrado = buscarPreorden(info, aux->getIzq());
+        if (encontrado) return encontrado;
+        return buscarPreorden(info, aux->getDer());
     }
 }
 
-NodoAB* ArbolBin::buscarInorden(int info, NodoAB *aux) {
+template <typename T>
+NodoAB<T>* ArbolBin<T>::buscarInorden(T info, NodoAB<T>* aux) {
     if (!aux) {
         if (!raiz) cout << "Arbol vacio" << endl;
         return nullptr;
     }
-    NodoAB* encontrado = buscarInorden(info, aux->getIzq());
-    if (encontrado) return encontrado; // Si se encuentra en el subárbol izquierdo, retorna
-    if (info == stoi(aux->getInfo())) { // Cambiado '=' por '=='
+    NodoAB<T>* encontrado = buscarInorden(info, aux->getIzq());
+    if (encontrado) return encontrado;
+    if (info == aux->getInfo()) {
         return aux;
     }
-    return buscarInorden(info, aux->getDer()); // Busca en el subárbol derecho
+    return buscarInorden(info, aux->getDer());
 }
 
-NodoAB* ArbolBin::buscarPosorden(int info, NodoAB *aux) {
+template <typename T>
+NodoAB<T>* ArbolBin<T>::buscarPosorden(T info, NodoAB<T>* aux) {
     if (!aux) {
         if (!raiz) cout << "Arbol vacio" << endl;
         return nullptr;
     }
-    NodoAB* encontrado = buscarPosorden(info, aux->getIzq());
-    if (encontrado) return encontrado; // Si se encuentra en el subárbol izquierdo, retorna
+    NodoAB<T>* encontrado = buscarPosorden(info, aux->getIzq());
+    if (encontrado) return encontrado;
     encontrado = buscarPosorden(info, aux->getDer());
-    if (encontrado) return encontrado; // Si se encuentra en el subárbol derecho, retorna
-    if (info == stoi(aux->getInfo())) { 
+    if (encontrado) return encontrado;
+    if (info == aux->getInfo()) {
         return aux;
     }
-    return nullptr; // Si no se encuentra en ningún lado, retorna nullptr
+    return nullptr;
 }
 
-int ArbolBin::buscar(const vector<int>& inorden, int inicio, int fin, int valor) {
+template <typename T>
+int ArbolBin<T>::buscarPos(const vector<T>& inorden, int inicio, int fin, T valor) {
     for (int i = inicio; i <= fin; ++i)
         if (inorden[i] == valor)
             return i;
     return -1;
 }
 
-NodoAB* ArbolBin::construirArbol(const vector<int>& preorden, const vector<int>& inorden,
-                                 int preInicio, int preFin, int inInicio, int inFin) {
+template <typename T>
+NodoAB<T>* ArbolBin<T>::construirArbol(const vector<T>& preorden, const vector<T>& inorden,
+                                     int preInicio, int preFin, int inInicio, int inFin) {
     if (preInicio > preFin || inInicio > inFin)
         return nullptr;
 
-    int raizValor = preorden[preInicio];
-    NodoAB* nodoRaiz = new NodoAB(to_string(raizValor));
+    T raizValor = preorden[preInicio];
+    NodoAB<T>* nodoRaiz = new NodoAB<T>(raizValor);
 
-    int indiceRaiz = buscar(inorden, inInicio, inFin, raizValor);
+    int indiceRaiz = buscarPos(inorden, inInicio, inFin, raizValor);
     int cantidadIzq = indiceRaiz - inInicio;
 
     nodoRaiz->setIzq(construirArbol(preorden, inorden,
@@ -188,27 +198,43 @@ NodoAB* ArbolBin::construirArbol(const vector<int>& preorden, const vector<int>&
     return nodoRaiz;
 }
 
-void ArbolBin::construirDesdePreInorden(const vector<int>& preorden, const vector<int>& inorden) {
+template <typename T>
+void ArbolBin<T>::construirDesdePreInorden(const vector<T>& preorden, const vector<T>& inorden) {
     raiz = construirArbol(preorden, inorden, 0, preorden.size() - 1, 0, inorden.size() - 1);
 }
 
-double ArbolBin::evaluarExpresion(NodoAB* nodo) {
+template <typename T>
+double ArbolBin<T>::evaluarExpresion(NodoAB<T>* nodo) {
     if (!nodo) return 0;
 
-    string val = nodo->getInfo();
-
-    if (val != "+" && val != "-" && val != "*" && val != "/" && val != "^") {
-        return std::stod(val);
+    // Solución para manejar tanto strings como números
+    if (nodo->getIzq() == nullptr && nodo->getDer() == nullptr) {
+        // Es un nodo hoja (número)
+        if constexpr (is_arithmetic_v<T>) {
+            return static_cast<double>(nodo->getInfo());
+        } else {
+            return stod(nodo->getInfo());
+        }
     }
-
+    
+    // Es un nodo operador
     double izquierda = evaluarExpresion(nodo->getIzq());
     double derecha = evaluarExpresion(nodo->getDer());
+    
+    string operador;
+    if constexpr (is_arithmetic_v<T>) {
+        operador = to_string(nodo->getInfo());
+    } else {
+        operador = nodo->getInfo();
+    }
 
-    if (val == "+") return izquierda + derecha;
-    if (val == "-") return izquierda - derecha;
-    if (val == "*") return izquierda * derecha;
-    if (val == "/") return derecha != 0 ? izquierda / derecha : 0;
-    if (val == "^") return pow(izquierda, derecha);
+    if (operador == "+") return izquierda + derecha;
+    if (operador == "-") return izquierda - derecha;
+    if (operador == "*") return izquierda * derecha;
+    if (operador == "/") return derecha != 0 ? izquierda / derecha : 0;
+    if (operador == "^") return pow(izquierda, derecha);
 
     return 0;
 }
+template class ArbolBin<int>;
+template class ArbolBin<string>;
