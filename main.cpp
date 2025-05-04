@@ -61,12 +61,15 @@ int main() {
     cout << "=== EVALUACION DE EXPRESION ===" << endl;
     ArbolBin<string> arbolExpresion;
     
-    NodoAB<string>* raiz = new NodoAB<string>("+");
-    raiz->setIzq(new NodoAB<string>("3"));
-    raiz->setDer(new NodoAB<string>("*"));
-    raiz->getDer()->setIzq(new NodoAB<string>("5"));
-    raiz->getDer()->setDer(new NodoAB<string>("4"));
+    // NodoAB<string>* raiz = new NodoAB<string>("+");
+    // raiz->setIzq(new NodoAB<string>("3"));
+    // raiz->setDer(new NodoAB<string>("*"));
+    // raiz->getDer()->setIzq(new NodoAB<string>("5"));
+    // raiz->getDer()->setDer(new NodoAB<string>("4"));
     
+    string expresion = "3+5*2";
+    arbolExpresion.construirDesdeExpresion(expresion);
+    NodoAB<string>* raiz = arbolExpresion.getRaiz();
     arbolExpresion.setRaiz(raiz);
 
     cout << "Expresion en inorden: ";

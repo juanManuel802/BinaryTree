@@ -16,6 +16,8 @@ private:
     int buscarPos(const vector<T>& inorden, int inicio, int fin, T valor);
     NodoAB<T>* construirArbol(const vector<T>& preorden, const vector<T>& inorden,
                             int preInicio, int preFin, int inInicio, int inFin);
+    NodoAB<T>* construirDesdeExpresion(const string& expr, int inicio, int fin);
+    int prioridad(char op);
 
 public:
     ArbolBin();
@@ -31,8 +33,13 @@ public:
     NodoAB<T>* buscarPreorden(T info, NodoAB<T>* aux);
     NodoAB<T>* buscarInorden(T info, NodoAB<T>* aux);
     NodoAB<T>* buscarPosorden(T info, NodoAB<T>* aux);
+
+    int altura(NodoAB<T>* nodo);
+
     void construirDesdePreInorden(const vector<T>& preorden, const vector<T>& inorden);
+    void construirDesdeExpresion(const string& expr);
     double evaluarExpresion(NodoAB<T>* nodo);
+    
 };
 
 #endif // BINARYTREE_H

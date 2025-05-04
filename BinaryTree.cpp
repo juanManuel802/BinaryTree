@@ -168,6 +168,14 @@ NodoAB<T>* ArbolBin<T>::buscarPosorden(T info, NodoAB<T>* aux) {
 }
 
 template <typename T>
+int ArbolBin<T>::altura(NodoAB<T>* nodo) {
+    if (!nodo) return 0;
+    int alturaIzq = altura(nodo->getIzq());
+    int alturaDer = altura(nodo->getDer());
+    return max(alturaIzq, alturaDer) + 1;
+}
+
+template <typename T>
 int ArbolBin<T>::buscarPos(const vector<T>& inorden, int inicio, int fin, T valor) {
     for (int i = inicio; i <= fin; ++i)
         if (inorden[i] == valor)
@@ -187,6 +195,10 @@ NodoAB<T>* ArbolBin<T>::construirArbol(const vector<T>& preorden, const vector<T
     int indiceRaiz = buscarPos(inorden, inInicio, inFin, raizValor);
     int cantidadIzq = indiceRaiz - inInicio;
 
+    cout << "Raiz: " << raizValor << endl;
+    cout << "preInicio: " << preInicio << ", preFin: " << preFin << endl;
+    cout << "inInicio: " << inInicio << ", inFin: " << inFin << endl << endl;
+
     nodoRaiz->setIzq(construirArbol(preorden, inorden,
         preInicio + 1, preInicio + cantidadIzq,
         inInicio, indiceRaiz - 1));
@@ -201,6 +213,49 @@ NodoAB<T>* ArbolBin<T>::construirArbol(const vector<T>& preorden, const vector<T
 template <typename T>
 void ArbolBin<T>::construirDesdePreInorden(const vector<T>& preorden, const vector<T>& inorden) {
     raiz = construirArbol(preorden, inorden, 0, preorden.size() - 1, 0, inorden.size() - 1);
+}
+
+template <typename T>
+int ArbolBin<T>::prioridad(char op) {
+    if (op == '+' || op == '-') return 1;
+    if (op == '*' || op == '/') return 2;
+    if (op == '^') return 3;
+    return 0;
+}
+
+// Especialización para ArbolBin<string>
+template <>
+NodoAB<string>* ArbolBin<string>::construirDesdeExpresion(
+    const string& expr, int inicio, int fin) 
+{
+    if (inicio > fin) return nullptr;
+
+    // Caso base: un solo carácter → hoja con la cadena de longitud 1
+    if (inicio == fin) {
+        return new NodoAB<string>( string(1, expr[inicio]) );
+    }
+
+    int minPri = INT_MAX, pos = -1;
+    for (int i = inicio; i <= fin; ++i) {
+        char c = expr[i];
+        if (c=='+'||c=='-'||c=='*'||c=='/'||c=='^') {
+            int p = prioridad(c);
+            if (p <= minPri) { minPri = p; pos = i; }
+        }
+    }
+    if (pos == -1) return nullptr;
+
+    // Nodo internal con el operador como string de longitud 1
+    NodoAB<string>* nodo = new NodoAB<string>(string(1, expr[pos]) );
+    nodo->setIzq( construirDesdeExpresion(expr, inicio, pos-1) );
+    nodo->setDer( construirDesdeExpresion(expr, pos+1, fin) );
+    return nodo;
+}
+
+// public wrapper
+template <>
+void ArbolBin<string>::construirDesdeExpresion(const string& expr) {
+    raiz = construirDesdeExpresion(expr, 0, expr.size()-1);
 }
 
 template <typename T>
