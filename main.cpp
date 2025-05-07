@@ -15,6 +15,10 @@ int main() {
     arbol.insertar(12);
     arbol.insertar(18);
     arbol.insertar(18);
+    arbol.insertar(30);
+    arbol.insertar(1);
+    arbol.insertar(4);
+    arbol.insertar(6);
 
     cout << "=== ARBOL BINARIO DE BUSQUEDA ===" << endl;
     cout << "Preorden: ";
@@ -49,11 +53,14 @@ int main() {
 
     cout << "=== CONSTRUCCION DESDE PREORDEN E INORDEN ===" << endl;
     ArbolBin<int> arbol2;
-    vector<int> preorden = {10, 5, 3, 7, 15, 12, 18};
-    vector<int> inorden = {3, 5, 7, 10, 12, 15, 18};
+    vector<int> preorden = {22,10,6,12,36,26,46};
+    vector<int> inorden = {6,10,12,22,26,36,46};
     
     arbol2.construirDesdePreInorden(preorden, inorden);
 
+    cout << "Arbol reconstruido - Preorden: ";
+    arbol2.imprimirPreorden(arbol2.getRaiz());
+    cout << endl << endl;
     cout << "Arbol reconstruido - Inorden: ";
     arbol2.imprimirInorden(arbol2.getRaiz());
     cout << endl << endl;
@@ -61,19 +68,18 @@ int main() {
     cout << "=== EVALUACION DE EXPRESION ===" << endl;
     ArbolBin<string> arbolExpresion;
     
-    // NodoAB<string>* raiz = new NodoAB<string>("+");
-    // raiz->setIzq(new NodoAB<string>("3"));
-    // raiz->setDer(new NodoAB<string>("*"));
-    // raiz->getDer()->setIzq(new NodoAB<string>("5"));
-    // raiz->getDer()->setDer(new NodoAB<string>("4"));
+    //Expresion matemática
+    string expresion = "";
+    cout << "Ingresa una opercacion" << endl;
+    cin >> expresion;
     
-    string expresion = "3+5*2";
     arbolExpresion.construirDesdeExpresion(expresion);
-    NodoAB<string>* raiz = arbolExpresion.getRaiz();
-    arbolExpresion.setRaiz(raiz);
-
+    
     cout << "Expresion en inorden: ";
     arbolExpresion.imprimirInorden(arbolExpresion.getRaiz());
+    cout << endl;
+    cout << "Expresion en posorden: ";
+    arbolExpresion.imprimirPosorden(arbolExpresion.getRaiz());
     cout << endl;
 
     double resultado = arbolExpresion.evaluarExpresion(arbolExpresion.getRaiz());

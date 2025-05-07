@@ -168,11 +168,32 @@ NodoAB<T>* ArbolBin<T>::buscarPosorden(T info, NodoAB<T>* aux) {
 }
 
 template <typename T>
+NodoAB<T>* extraer(NodoAB<T>* nodo, T info) {
+    // Implementación de la función extraer
+}
+
+template <typename T>
 int ArbolBin<T>::altura(NodoAB<T>* nodo) {
     if (!nodo) return 0;
     int alturaIzq = altura(nodo->getIzq());
     int alturaDer = altura(nodo->getDer());
     return max(alturaIzq, alturaDer) + 1;
+}
+
+template <typename T>
+int ArbolBin<T>::contarNodos(NodoAB<T>* nodo) {
+    if (!nodo) return 0;
+    return 1 + contarNodos(nodo->getIzq()) + contarNodos(nodo->getDer());
+}
+
+template <typename T>
+bool ArbolBin<T>::esEquilibrado(NodoAB<T>* nodo) {
+    bool res = true;
+    if(!getRaiz()) return true;
+    while(nodo) {
+        res = esEquilibrado(nodo->getIzq()) && esEquilibrado(nodo->getDer());
+    }
+    return contarNodos(nodo->getIzq()) == contarNodos(nodo->getDer());
 }
 
 template <typename T>
@@ -196,6 +217,7 @@ NodoAB<T>* ArbolBin<T>::construirArbol(const vector<T>& preorden, const vector<T
     int cantidadIzq = indiceRaiz - inInicio;
 
     cout << "Raiz: " << raizValor << endl;
+    cout << "Izquierda: = indiceRaiz: " << indiceRaiz << " - inInicio " << inInicio << " -> " << cantidadIzq << endl;
     cout << "preInicio: " << preInicio << ", preFin: " << preFin << endl;
     cout << "inInicio: " << inInicio << ", inFin: " << inFin << endl << endl;
 
@@ -214,6 +236,8 @@ template <typename T>
 void ArbolBin<T>::construirDesdePreInorden(const vector<T>& preorden, const vector<T>& inorden) {
     raiz = construirArbol(preorden, inorden, 0, preorden.size() - 1, 0, inorden.size() - 1);
 }
+
+
 
 template <typename T>
 int ArbolBin<T>::prioridad(char op) {

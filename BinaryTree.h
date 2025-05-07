@@ -33,9 +33,13 @@ public:
     NodoAB<T>* buscarPreorden(T info, NodoAB<T>* aux);
     NodoAB<T>* buscarInorden(T info, NodoAB<T>* aux);
     NodoAB<T>* buscarPosorden(T info, NodoAB<T>* aux);
-
+    NodoAB<T>* extraer(NodoAB<T>* nodo, T info);
+    
     int altura(NodoAB<T>* nodo);
-
+    int contarNodos(NodoAB<T>* nodo);
+    bool esEquilibrado(NodoAB<T>* nodo);
+    
+   
     void construirDesdePreInorden(const vector<T>& preorden, const vector<T>& inorden);
     void construirDesdeExpresion(const string& expr);
     double evaluarExpresion(NodoAB<T>* nodo);
