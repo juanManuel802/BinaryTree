@@ -1,4 +1,5 @@
 #include "BinaryTree.h"
+#include <queue>
 
 template <typename T>
 ArbolBin<T>::ArbolBin() : raiz(nullptr) {}
@@ -181,20 +182,49 @@ int ArbolBin<T>::altura(NodoAB<T>* nodo) {
 }
 
 template <typename T>
-int ArbolBin<T>::contarNodos(NodoAB<T>* nodo) {
+int ArbolBin<T>::peso(NodoAB<T>* nodo) {
     if (!nodo) return 0;
-    return 1 + contarNodos(nodo->getIzq()) + contarNodos(nodo->getDer());
+    return 1 + peso(nodo->getIzq()) + peso(nodo->getDer());
 }
 
 template <typename T>
-bool ArbolBin<T>::esEquilibrado(NodoAB<T>* nodo) {
-    bool res = true;
-    if(!getRaiz()) return true;
-    while(nodo) {
-        res = esEquilibrado(nodo->getIzq()) && esEquilibrado(nodo->getDer());
+int ArbolBin<T>::grado(NodoAB<T>* nodo) {
+    int g = 0;
+    if (nodo)
+    {
+        if(nodo->getIzq()) g++;
+        if(nodo->getDer()) g++;
     }
-    return contarNodos(nodo->getIzq()) == contarNodos(nodo->getDer());
+    return g;
 }
+
+template <typename T>
+bool ArbolBin<T>::esEquilibrado(NodoAB<T>* n) {
+    if(!n) return true;
+    int pesoIzq = peso(n->getIzq());
+    int pesoDer = peso(n->getDer());
+    if(pesoIzq != pesoDer) return false;
+    return esEquilibrado(n->getIzq()) && esEquilibrado(n->getDer());
+}
+
+template <typename T>
+void ArbolBin<T>::imprimirPorNiveles() {
+    if (!raiz) return;
+
+    queue<NodoAB<T>*> cola;
+    cola.push(raiz);
+
+    while (!cola.empty()) {
+        NodoAB<T>* actual = cola.front();
+        cola.pop();
+
+        cout << actual->getInfo() << " ";
+
+        if (actual->getIzq()) cola.push(actual->getIzq());
+        if (actual->getDer()) cola.push(actual->getDer());
+    }
+}
+
 
 template <typename T>
 int ArbolBin<T>::buscarPos(const vector<T>& inorden, int inicio, int fin, T valor) {
@@ -205,7 +235,7 @@ int ArbolBin<T>::buscarPos(const vector<T>& inorden, int inicio, int fin, T valo
 }
 
 template <typename T>
-NodoAB<T>* ArbolBin<T>::construirArbol(const vector<T>& preorden, const vector<T>& inorden,
+NodoAB<T>* ArbolBin<T>::construirArbolPreIn(const vector<T>& preorden, const vector<T>& inorden,
                                      int preInicio, int preFin, int inInicio, int inFin) {
     if (preInicio > preFin || inInicio > inFin)
         return nullptr;
@@ -221,11 +251,11 @@ NodoAB<T>* ArbolBin<T>::construirArbol(const vector<T>& preorden, const vector<T
     cout << "preInicio: " << preInicio << ", preFin: " << preFin << endl;
     cout << "inInicio: " << inInicio << ", inFin: " << inFin << endl << endl;
 
-    nodoRaiz->setIzq(construirArbol(preorden, inorden,
+    nodoRaiz->setIzq(construirArbolPreIn(preorden, inorden,
         preInicio + 1, preInicio + cantidadIzq,
         inInicio, indiceRaiz - 1));
 
-    nodoRaiz->setDer(construirArbol(preorden, inorden,
+    nodoRaiz->setDer(construirArbolPreIn(preorden, inorden,
         preInicio + cantidadIzq + 1, preFin,
         indiceRaiz + 1, inFin));
 
@@ -233,11 +263,44 @@ NodoAB<T>* ArbolBin<T>::construirArbol(const vector<T>& preorden, const vector<T
 }
 
 template <typename T>
-void ArbolBin<T>::construirDesdePreInorden(const vector<T>& preorden, const vector<T>& inorden) {
-    raiz = construirArbol(preorden, inorden, 0, preorden.size() - 1, 0, inorden.size() - 1);
+NodoAB<T>* ArbolBin<T>::construirArbolPosIn(const vector<T>& posorden, const vector<T>& inorden,
+                                            int posInicio, int posFin,
+                                            int inInicio, int inFin) {
+    if (posInicio > posFin || inInicio > inFin)
+        return nullptr;
+
+    T raizValor = posorden[posFin];
+    NodoAB<T>* nodoRaiz = new NodoAB<T>(raizValor);
+
+    int indiceRaiz = buscarPos(inorden, inInicio, inFin, raizValor);
+    int cantidadIzq = indiceRaiz - inInicio;
+
+    cout << "Raiz: " << raizValor << endl;
+    cout << "Izquierda: = indiceRaiz: " << indiceRaiz << " - inInicio " << inInicio << " -> " << cantidadIzq << endl;
+    cout << "posInicio: " << posInicio << ", posFin: " << posFin << endl;
+    cout << "inInicio: " << inInicio << ", inFin: " << inFin << endl << endl;
+
+    nodoRaiz->setDer(construirArbolPosIn(posorden, inorden,
+        posInicio + cantidadIzq, posFin - 1,
+        indiceRaiz + 1, inFin));
+
+    nodoRaiz->setIzq(construirArbolPosIn(posorden, inorden,
+        posInicio, posInicio + cantidadIzq - 1,
+        inInicio, indiceRaiz - 1));
+
+    return nodoRaiz;
 }
 
 
+template <typename T>
+void ArbolBin<T>::construirDesdePreInorden(const vector<T>& preorden, const vector<T>& inorden) {
+    raiz = construirArbolPreIn(preorden, inorden, 0, preorden.size() - 1, 0, inorden.size() - 1);
+}
+
+template <typename T>
+void ArbolBin<T>::construirDesdePosInorden(const vector<T>& posorden, const vector<T>& inorden) {
+    raiz = construirArbolPosIn(posorden, inorden, 0, posorden.size() - 1, 0, inorden.size() - 1);
+}
 
 template <typename T>
 int ArbolBin<T>::prioridad(char op) {
@@ -247,36 +310,37 @@ int ArbolBin<T>::prioridad(char op) {
     return 0;
 }
 
-// Especialización para ArbolBin<string>
 template <>
 NodoAB<string>* ArbolBin<string>::construirDesdeExpresion(
     const string& expr, int inicio, int fin) 
 {
     if (inicio > fin) return nullptr;
 
-    // Caso base: un solo carácter → hoja con la cadena de longitud 1
     if (inicio == fin) {
         return new NodoAB<string>( string(1, expr[inicio]) );
     }
 
-    int minPri = INT_MAX, pos = -1;
+    int min = 7, pos = -1;
     for (int i = inicio; i <= fin; ++i) {
-        char c = expr[i];
-        if (c=='+'||c=='-'||c=='*'||c=='/'||c=='^') {
-            int p = prioridad(c);
-            if (p <= minPri) { minPri = p; pos = i; }
+        char caracter = expr[i];
+        if (caracter=='+'||caracter=='-'||caracter=='*'||caracter=='/'||caracter=='^') {
+            int p = prioridad(caracter);
+            if (p <= min) {
+                    min = p; 
+                    pos = i; 
+                }
         }
     }
     if (pos == -1) return nullptr;
 
-    // Nodo internal con el operador como string de longitud 1
-    NodoAB<string>* nodo = new NodoAB<string>(string(1, expr[pos]) );
+    
+    NodoAB<string>* nodo = new NodoAB<string>(string(1, expr[pos]) ); //string de longitud 1
     nodo->setIzq( construirDesdeExpresion(expr, inicio, pos-1) );
     nodo->setDer( construirDesdeExpresion(expr, pos+1, fin) );
     return nodo;
 }
 
-// public wrapper
+
 template <>
 void ArbolBin<string>::construirDesdeExpresion(const string& expr) {
     raiz = construirDesdeExpresion(expr, 0, expr.size()-1);
@@ -286,17 +350,14 @@ template <typename T>
 double ArbolBin<T>::evaluarExpresion(NodoAB<T>* nodo) {
     if (!nodo) return 0;
 
-    // Solución para manejar tanto strings como números
     if (nodo->getIzq() == nullptr && nodo->getDer() == nullptr) {
-        // Es un nodo hoja (número)
         if constexpr (is_arithmetic_v<T>) {
             return static_cast<double>(nodo->getInfo());
         } else {
             return stod(nodo->getInfo());
         }
     }
-    
-    // Es un nodo operador
+
     double izquierda = evaluarExpresion(nodo->getIzq());
     double derecha = evaluarExpresion(nodo->getDer());
     
@@ -315,5 +376,57 @@ double ArbolBin<T>::evaluarExpresion(NodoAB<T>* nodo) {
 
     return 0;
 }
+
+template <typename T>
+void ArbolBin<T>::multiplicarHijos(NodoAB<T>* nodo){
+    if (nodo){
+        multiplicarHijos(nodo->getIzq());
+        multiplicarHijos(nodo->getDer());
+        int valIzq = 1, valDer = 1;
+        if (grado(nodo) < 2){
+            if (nodo->getIzq()){
+                valIzq = nodo->getIzq()->getInfo();
+            }else if (nodo->getDer()){
+                valDer = nodo->getDer()->getInfo();
+            }
+            nodo->setInfo(valIzq*valDer);
+        }
+    }
+}
+template void ArbolBin<int>::multiplicarHijos(NodoAB<int>*);
+
+template <typename T>
+NodoAB<T>* rotIzq(NodoAB<T>* p) {
+    NodoAB<T>* q = p->getDer();
+    p->setDer(q->getIzq());
+    q->setIzq(p);
+    return q;
+}
+
+template <typename T>
+NodoAB<T>* rotDer(NodoAB<T>* p) {
+    NodoAB<T>* q = p->getIzq();
+    p->setIzq(q->getDer());
+    q->setDer(p);
+    return q;
+}
+
+template <typename T>
+NodoAB<T>* rotdobDer(NodoAB<T>* p) {
+    p->setIzq(rotDer(p->getIzq()));
+    return rotIzq(p);
+}
+
+template <typename T>
+NodoAB<T>* rotdobIzq(NodoAB<T>* p) {
+    p->setDer(rotIzq(p->getDer()));
+    return rotDer(p);
+}
+
+template <typename T>
+void balanceo(NodoAB<T>* p) {
+
+}
+
 template class ArbolBin<int>;
 template class ArbolBin<string>;
