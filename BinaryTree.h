@@ -41,7 +41,7 @@ public:
     int peso(NodoAB<T>* nodo);
     int altura(NodoAB<T>* nodo);
     int grado(NodoAB<T>* nodo);
-    bool esEquilibrado(NodoAB<T>* nodo);
+    bool esEquiponderado(NodoAB<T>* nodo);
     void imprimirPorNiveles();    
    
     void construirDesdePreInorden(const vector<T>& preorden, const vector<T>& inorden);
@@ -51,12 +51,13 @@ public:
 
     void multiplicarHijos(NodoAB<T>* nodo);
 
-    NodoAB<T>* rotIzq(NodoAB<T>* p);
-    NodoAB<T>* rotDer(NodoAB<T>* p);
-    NodoAB<T>* rotdobDer(NodoAB<T>* p);
-    NodoAB<T>* rotdobIzq(NodoAB<T>* p);
-    void equilibrar(NodoAB<T>* p);
-    
+    NodoAB<T>* rotacionIzquierda(NodoAB<T> *p);
+    NodoAB<T>* rotacionDerecha(NodoAB<T> *p);
+    NodoAB<T>* dobleRotacionIzquierda(NodoAB<T> *p);
+    NodoAB<T>* dobleRotacionDerecha(NodoAB<T> *p);
+    NodoAB<T>* balanceo(NodoAB<T> *p);
 };
+
+#include "BinaryTree.tpp"
 
 #endif // BINARYTREE_H

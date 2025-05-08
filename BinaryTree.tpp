@@ -199,12 +199,12 @@ int ArbolBin<T>::grado(NodoAB<T>* nodo) {
 }
 
 template <typename T>
-bool ArbolBin<T>::esEquilibrado(NodoAB<T>* n) {
+bool ArbolBin<T>::esEquiponderado(NodoAB<T>* n) {
     if(!n) return true;
     int pesoIzq = peso(n->getIzq());
     int pesoDer = peso(n->getDer());
     if(pesoIzq != pesoDer) return false;
-    return esEquilibrado(n->getIzq()) && esEquilibrado(n->getDer());
+    return esEquiponderado(n->getIzq()) && esEquiponderado(n->getDer());
 }
 
 template <typename T>
@@ -396,37 +396,50 @@ void ArbolBin<T>::multiplicarHijos(NodoAB<T>* nodo){
 template void ArbolBin<int>::multiplicarHijos(NodoAB<int>*);
 
 template <typename T>
-NodoAB<T>* rotIzq(NodoAB<T>* p) {
-    NodoAB<T>* q = p->getDer();
+NodoAB<T> *ArbolBin<T>::rotacionIzquierda(NodoAB<T> *p) {
+    NodoAB<T> *q = p->getDer();
     p->setDer(q->getIzq());
     q->setIzq(p);
     return q;
-}
-
-template <typename T>
-NodoAB<T>* rotDer(NodoAB<T>* p) {
-    NodoAB<T>* q = p->getIzq();
+ }
+ 
+ template <typename T>
+ NodoAB<T> *ArbolBin<T>::rotacionDerecha(NodoAB<T> *p) {
+    NodoAB<T> *q = p->getIzq();
     p->setIzq(q->getDer());
     q->setDer(p);
     return q;
-}
+ }
+ 
+ template <typename T>
+ NodoAB<T> *ArbolBin<T>::dobleRotacionIzquierda(NodoAB<T> *p){
+    NodoAB<T> *q = p->getDer();
+    p->setDer(rotacionDerecha(q));
+    return rotacionIzquierda(p);
+ }
+ 
+ template <typename T>
+ NodoAB<T> *ArbolBin<T>::dobleRotacionDerecha(NodoAB<T> *p) {
+    p->setIzq(rotacionIzquierda(p->getIzq()));
+    return rotacionDerecha(p);
+ }
 
-template <typename T>
-NodoAB<T>* rotdobDer(NodoAB<T>* p) {
-    p->setIzq(rotDer(p->getIzq()));
-    return rotIzq(p);
-}
-
-template <typename T>
-NodoAB<T>* rotdobIzq(NodoAB<T>* p) {
-    p->setDer(rotIzq(p->getDer()));
-    return rotDer(p);
-}
-
-template <typename T>
-void balanceo(NodoAB<T>* p) {
-
-}
-
-template class ArbolBin<int>;
-template class ArbolBin<string>;
+ template <typename T>
+ NodoAB<T> *ArbolBin<T>::balanceo(NodoAB<T> *p){
+     if (p != NULL){
+         p->setIzq(balanceo(p->getIzq()));
+         p->setDer(balanceo(p->getDer()));
+         int dif = altura(p->getDer()) - altura(p->getIzq());
+         if (abs(dif) > 1)
+             if (dif > 0) {
+                 NodoAB<T> *q = p->getDer();
+                 if ((altura(q->getDer()) - altura(q->getIzq())) >= 0) return rotacionIzquierda(p);
+                 else return dobleRotacionIzquierda(p);
+             }else {
+                 NodoAB<T> *q = p->getIzq();
+                 if ((altura(q->getDer()) - altura(q->getIzq())) <= 0) return rotacionDerecha(p);
+                 else return dobleRotacionDerecha(p);
+             }
+     }
+     return p;
+ }
